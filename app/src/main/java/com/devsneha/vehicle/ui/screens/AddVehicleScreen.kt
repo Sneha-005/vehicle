@@ -1,6 +1,5 @@
 package com.devsneha.vehicle.ui.screens
 
-import android.R
 import android.R.attr.navigationIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,11 +25,14 @@ import androidx.navigation.NavController
 import com.devsneha.snappy.CompletePreviews
 import com.devsneha.vehicle.ui.components.BottomSheetSelector
 import com.devsneha.vehicle.ui.components.SelectOptionField
+import com.devsneha.vehicle.R
+import com.devsneha.vehicle.presentation.VehicleViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddVehicleScreen(
-    navController: NavController
+    navController: NavController,
+    viewModel: VehicleViewModel
 ) {
     val blue = Color(0xFF007BFF)
 
@@ -43,11 +45,11 @@ fun AddVehicleScreen(
     var showModelSheet by remember { mutableStateOf(false) }
     var showFuelSheet by remember { mutableStateOf(false) }
     val brands = listOf(
-        R.drawable.ic_menu_add to "Tata",
-        R.drawable.ic_menu_add to "Honda",
-        R.drawable.ic_menu_add to "Hero",
-        R.drawable.ic_menu_add to "Bajaj",
-        R.drawable.ic_menu_add to "Yamaha",
+        R.drawable.tata to "Tata",
+        R.drawable.honda to "Honda",
+        R.drawable.hero to "Hero",
+        R.drawable.bajaj to "Bajaj",
+        R.drawable.yamaha to "Yamaha",
         null to "Other"
     )
 
@@ -64,7 +66,17 @@ fun AddVehicleScreen(
         },
         bottomBar = {
             Button(
-                onClick = {},
+                onClick = {
+                    viewModel.add(
+                        brand = brand,
+                        model = model,
+                        number = vehicleNumber,
+                        fuelType = fuelType,
+                        yearOfPurchase = yearOfPurchase.toIntOrNull() ?: 0,
+                        ownerName = ownerName
+                    )
+                    navController.popBackStack()
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
@@ -122,7 +134,6 @@ fun AddVehicleScreen(
                     onDismiss = { showModelSheet = false }
                 )
             }
-
 
             OutlinedTextField(
                 value = fuelType,
@@ -183,7 +194,6 @@ fun AddVehicleScreen(
                     .padding(top = 12.dp)
             )
 
-
             OutlinedTextField(
                 value = ownerName,
                 onValueChange = { ownerName = it },
@@ -195,7 +205,6 @@ fun AddVehicleScreen(
                     .fillMaxWidth()
                     .padding(top = 12.dp)
             )
-
 
             Spacer(modifier = Modifier.height(80.dp))
         }
@@ -214,9 +223,3 @@ fun SectionTitle(text: String) {
     )
 }
 
-
-@Composable
-@CompletePreviews
-fun AddVehicleScreenPreview() {
-    AddVehicleScreen(navController = NavController(LocalContext.current))
-}

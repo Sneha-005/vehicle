@@ -1,6 +1,7 @@
 package com.devsneha.vehicle.ui.screens.home
 
 import FilterDialog
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,35 +20,33 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.devsneha.snappy.CompletePreviews
 import com.devsneha.snappy.OrientationPreviews
-import com.devsneha.vehicle.domain.Vehicle
+import com.devsneha.vehicle.presentation.VehicleViewModel
 import com.devsneha.vehicle.ui.components.TopHeader
 import com.devsneha.vehicle.ui.components.VehicleTable
-import com.devsneha.vehicle.ui.screens.AddVehicleScreen
+import com.devsneha.vehicle.domain.Vehicle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen(navController: NavController, viewModel: VehicleViewModel) {
     var showFilter by remember { mutableStateOf(false) }
-    val vehicles = remember {
-        listOf(
-            Vehicle("Activa 4G", "Honda", "KA 01 AA 0007", "Petrol", "2018\n7 years 6 months"),
-            Vehicle("Nexon XM", "Tata", "KA 10 AM 2323", "Petrol", "2021\n4 years 1 month"),
-            Vehicle("Activa 125", "Honda", "DL 8 CAF 9876", "Petrol", "2020\n5 years 4 months"),
-            Vehicle("Activa 125", "Honda", "DL 8 CAF 9876", "Petrol", "2020\n4 years 9 months"),
-            Vehicle("City VX", "Honda", "TN 22 CZ 3344", "Petrol", "2022\n3 years 2 months"),
-            Vehicle("Pulsar 150", "Bajaj", "UP 32 KT 1098", "Petrol", "2018\n7 years 6 months"),
-            Vehicle("Activa 4G", "Honda", "KA 01 AA 0007", "Petrol", "2018\n7 years 6 months"),
-            Vehicle("Activa 4G", "Honda", "KA 01 AA 0007", "Petrol", "2018\n7 years 6 months"),
 
-        )
+    val vmVehicles by viewModel.vehicles.collectAsState()
+    val vehicles = remember(vmVehicles) {
+        vmVehicles.map {
+            Vehicle(
+                brand = it.brand,
+                model = it.model,
+                number = it.number,
+                fuelType = it.fuelType,
+                yearOfPurchase = "${it.yearOfPurchase}\n${durationSince(it.yearOfPurchase)}"
+            )
+        }
     }
 
     Scaffold(
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = {
-                    navController.navigate("add_vehicle")
-                },
+                onClick = { navController.navigate("add_vehicle") },
                 containerColor = Color(0xFF007BFF),
                 elevation = FloatingActionButtonDefaults.elevation(6.dp),
                 icon = {
@@ -57,9 +56,7 @@ fun HomeScreen(navController: NavController) {
                         tint = Color.White
                     )
                 },
-                text = {
-                    Text("Add Vehicle", color = Color.White)
-                }
+                text = { Text("Add Vehicle", color = Color.White) }
             )
         },
         floatingActionButtonPosition = FabPosition.End
@@ -68,7 +65,6 @@ fun HomeScreen(navController: NavController) {
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(0xFFF0F2F5))
-
         ) {
             TopHeader()
 
@@ -86,14 +82,9 @@ fun HomeScreen(navController: NavController) {
             FilterChip(
                 selected = showFilter,
                 onClick = { showFilter = true },
-                label = {
-                    Text("Filter")
-                },
+                label = { Text("Filter") },
                 leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Menu,
-                        contentDescription = "Filter"
-                    )
+                    Icon(imageVector = Icons.Default.Menu, contentDescription = "Filter")
                 },
                 shape = RoundedCornerShape(24.dp),
                 colors = FilterChipDefaults.filterChipColors(
@@ -112,8 +103,6 @@ fun HomeScreen(navController: NavController) {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
 
-
-
             if (showFilter) {
                 FilterDialog(onDismiss = { showFilter = false })
             }
@@ -128,19 +117,39 @@ fun HomeScreen(navController: NavController) {
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
-
-                    VehicleTable(vehicles)
-
+                VehicleTable(vehicles)
             }
-
         }
     }
 }
 
+private fun durationSince(year: Int): String {
+    val nowYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+    val years = (nowYear - year).coerceAtLeast(0)
+    return if (years <= 0) "0 years" else "$years years"
+}
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Composable
 @CompletePreviews
 @OrientationPreviews
 fun HomeScreenPreview() {
-    HomeScreen(navController = NavController(LocalContext.current))
+    // Dummy VM is not available in preview; keep original call for preview safety
+    HomeScreen(navController = NavController(LocalContext.current), viewModel = DummyPreviewVM())
 }
+
+// Simple dummy VM for preview only
+private class DummyPreviewVM : VehicleViewModel(
+    getVehicles = object : com.devsneha.vehicle.domain.usecase.GetVehiclesUseCase(
+        object : com.devsneha.vehicle.domain.repository.VehicleRepository {
+            override fun getVehicles() = kotlinx.coroutines.flow.flowOf(emptyList<com.devsneha.vehicle.domain.model.Vehicle>())
+            override suspend fun addVehicle(vehicle: com.devsneha.vehicle.domain.model.Vehicle) {}
+        }
+    ) {},
+    addVehicle = com.devsneha.vehicle.domain.usecase.AddVehicleUseCase(
+        object : com.devsneha.vehicle.domain.repository.VehicleRepository {
+            override fun getVehicles() = kotlinx.coroutines.flow.flowOf(emptyList<com.devsneha.vehicle.domain.model.Vehicle>())
+            override suspend fun addVehicle(vehicle: com.devsneha.vehicle.domain.model.Vehicle) {}
+        }
+    )
+) {}

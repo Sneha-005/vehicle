@@ -35,7 +35,7 @@ fun VehicleTable(vehicles: List<Vehicle>) {
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize() // Ensure the table takes up the full available space
     ) {
         Row(
             modifier = Modifier
@@ -67,7 +67,7 @@ fun VehicleTable(vehicles: List<Vehicle>) {
             )
 
             TableCell(weight = wFuel) {
-                Text("Fuel Type",  fontSize = 11.sp)
+                Text("Fuel Type", fontSize = 11.sp)
             }
 
             Box(modifier = Modifier
@@ -83,7 +83,11 @@ fun VehicleTable(vehicles: List<Vehicle>) {
 
         Divider(color = borderColor, thickness = 1.dp)
 
-        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f) // Allow LazyColumn to take up remaining space
+        ) {
             itemsIndexed(vehicles) { index, vehicle ->
                 Row(
                     modifier = Modifier
@@ -106,7 +110,6 @@ fun VehicleTable(vehicles: List<Vehicle>) {
                             color = Color(0xFF8A8F98)
                         )
                     }
-
 
                     Box(modifier = Modifier
                         .width(1.dp)
@@ -161,7 +164,6 @@ fun VehicleTable(vehicles: List<Vehicle>) {
         }
     }
 }
-
 
 @Composable
 @CompletePreviews

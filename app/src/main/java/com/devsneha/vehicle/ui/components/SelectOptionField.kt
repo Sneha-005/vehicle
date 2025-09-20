@@ -1,10 +1,12 @@
 package com.devsneha.vehicle.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -98,11 +100,10 @@ fun SelectOptionField(
                                 )
                         ) {
                             if (iconRes != null) {
-                                Icon(
+                                Image(
                                     painter = painterResource(id = iconRes),
-                                    contentDescription = option,
-                                    tint = Color.Black,
-                                    modifier = Modifier.padding(end = 12.dp)
+                                    contentDescription = "Close",
+                                    modifier = Modifier.size(24.dp)
                                 )
                             }
 
